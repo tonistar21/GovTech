@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GovTech Future Presentation</title>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Outfit', sans-serif; background-color: #0f172a; color: white; overflow: hidden; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        /* Animations */
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-float-delayed { animation: float 6s ease-in-out 3s infinite; }
+        .animate-pulse-glow { animation: pulseGlow 3s infinite; }
+        .animate-slide-up { animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(20px); }
+        .animate-scale-in { animation: scaleIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: scale(0.8); }
+        .animate-width-grow { animation: widthGrow 1s forwards; width: 0; }
+        .animate-spin-slow { animation: spin 10s linear infinite; }
+
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.5); } 50% { box-shadow: 0 0 40px rgba(168, 85, 247, 0.8); } }
+        @keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+        @keyframes scaleIn { to { opacity: 1; transform: scale(1); } }
+        @keyframes widthGrow { to { width: 3rem; } }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* Grid Background */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Destructure React hooks and Fragment explicitly
+        const { useState, useEffect, Fragment } = React;
+
+        // --- SVG ICONS ---
+        const Icons = {
+            City: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="w-full h-full text-blue-400 opacity-80">
+                    <path d="M3 21h18M5 21V7l8-4 8 4v14M8 21v-9a4 4 0 118 0v9" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M9 10a2 2 0 11-4 0v7h4v-7zM19 10a2 2 0 10-4 0v7h4v-7z" strokeLinecap="round" strokeLinejoin="round" className="text-purple-400" />
+                </svg>
+            ),
+            Brain: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-24 h-24 text-white">
+                    <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.434 2.5 2.5 0 0 1-1.918-2.435 2.5 2.5 0 0 1 1.918-2.435 2.5 2.5 0 0 1 4.96.435z"/>
+                    <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.434 2.5 2.5 0 0 0 1.918-2.435 2.5 2.5 0 0 0-1.918-2.435 2.5 2.5 0 0 0 1.918-2.435 2.5 2.5 0 0 0-1.918-2.435 2.5 2.5 0 0 0-4.96.435z"/>
+                </svg>
+            ),
+            Fingerprint: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-16 h-16 text-teal-400">
+                    <path d="M2 12C2 6.48 6.48 2 12 2s10 4.48 10 10" />
+                    <path d="M12 7v10" strokeDasharray="4 4"/>
+                    <path d="M9 10a3 3 0 016 0" />
+                    <path d="M6 12a6 6 0 0112 0" />
+                </svg>
+            ),
+            Docs: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-12 h-12 text-red-400">
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                    <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+                </svg>
+            ),
+            Cloud: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-12 h-12 text-green-400">
+                    <path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/>
+                </svg>
+            )
+        };
+
+        // --- SLIDE COMPONENTS ---
+
+        const Slide0_Team = () => (
+            <div className="flex flex-col items-center justify-center h-full text-center relative z-10">
+                <div className="absolute inset-0 flex items-center justify-center opacity-10 pointer-events-none">
+                    <div className="w-[600px] h-[600px] bg-blue-500 rounded-full blur-[100px]"></div>
+                </div>
+                
+                <h2 className="text-2xl md:text-3xl font-light tracking-widest text-blue-300 mb-8 animate-slide-up uppercase">
+                    Video Presentation Project
+                </h2>
+                
+                <h1 className="text-5xl md:text-7xl font-black mb-12 animate-scale-in" style={{animationDelay: '0.2s'}}>
+                    Welcome
+                </h1>
+                
+                <div className="text-slate-400 mb-4 font-mono text-sm tracking-wider animate-slide-up" style={{animationDelay: '0.4s'}}>
+                    PRESENTED BY
+                </div>
+                
+                <div className="flex flex-col md:flex-row gap-6 md:gap-12 animate-slide-up" style={{animationDelay: '0.5s'}}>
+                    <div className="bg-slate-800/80 border border-blue-500/30 px-10 py-4 rounded-xl shadow-lg shadow-blue-500/20 backdrop-blur-md">
+                        <span className="text-3xl md:text-4xl font-bold text-white">Nikita</span>
+                    </div>
+                    <div className="hidden md:block text-3xl font-light text-slate-600 self-center">&</div>
+                    <div className="bg-slate-800/80 border border-purple-500/30 px-10 py-4 rounded-xl shadow-lg shadow-purple-500/20 backdrop-blur-md">
+                        <span className="text-3xl md:text-4xl font-bold text-white">Dima</span>
+                    </div>
+                </div>
+
+                <div className="mt-8 text-blue-400/60 text-sm font-mono uppercase tracking-[0.3em] animate-slide-up" style={{animationDelay: '0.7s'}}>
+                     GovTech • Future • English B1
+                </div>
+            </div>
+        );
+
+        const Slide1_Title = () => (
+            <div className="flex flex-col items-center justify-center h-full text-center relative z-10">
+                <div className="absolute -top-20 -left-20 w-96 h-96 bg-blue-600 rounded-full filter blur-3xl opacity-20 animate-float"></div>
+                <div className="absolute bottom-0 right-0 w-80 h-80 bg-purple-600 rounded-full filter blur-3xl opacity-20 animate-float-delayed"></div>
+                
+                <div className="animate-scale-in">
+                    <span className="inline-block py-1 px-3 rounded-full bg-blue-500/10 border border-blue-500/50 text-blue-400 text-sm font-bold tracking-widest mb-6">
+                        MY FUTURE PROFESSION
+                    </span>
+                </div>
+                
+                <h1 className="text-6xl md:text-8xl font-black mb-6 leading-tight animate-slide-up" style={{animationDelay: '0.1s'}}>
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-blue-100 to-gray-400">GOV</span>
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">TECH</span>
+                </h1>
+                
+                <p className="text-xl md:text-2xl text-slate-300 font-light max-w-2xl mx-auto animate-slide-up" style={{animationDelay: '0.2s'}}>
+                    Technological Advances in Government Software Development
+                </p>
+
+                {/* Key Topics */}
+                <div className="mt-12 flex gap-3 text-sm md:text-base text-slate-400 animate-slide-up font-mono" style={{animationDelay: '0.3s'}}>
+                    <span className="px-4 py-1.5 bg-slate-800 rounded-full border border-slate-700 text-blue-400">Artificial Intelligence</span>
+                    <span className="px-4 py-1.5 bg-slate-800 rounded-full border border-slate-700 text-purple-400">Blockchain</span>
+                    <span className="px-4 py-1.5 bg-slate-800 rounded-full border border-slate-700 text-teal-400">Digital ID</span>
+                </div>
+            </div>
+        );
+
+        const Slide2_Problem = () => (
+            <div className="flex flex-col h-full items-center justify-center p-8 gap-8">
+                <h2 className="text-3xl md:text-4xl font-bold mb-4 animate-slide-up">The Transformation</h2>
+                
+                <div className="flex flex-col md:flex-row w-full max-w-6xl gap-6 md:gap-12 items-center justify-center">
+                    {/* OLD WAY */}
+                    <div className="flex-1 w-full bg-slate-800/30 rounded-2xl border border-red-500/20 p-6 flex flex-col items-center relative animate-scale-in">
+                        <div className="p-4 bg-slate-900 rounded-xl mb-4 shadow-lg border border-slate-700">
+                            <Icons.Docs />
+                        </div>
+                        <h3 className="text-xl font-bold text-slate-300 mb-4">The Problem</h3>
+                        <ul className="text-slate-400 text-sm space-y-3 text-left font-mono w-full px-8">
+                            <li className="flex items-center gap-2"><span className="text-red-500">×</span> Endless Paperwork</li>
+                            <li className="flex items-center gap-2"><span className="text-red-500">×</span> Slow Queues</li>
+                            <li className="flex items-center gap-2"><span className="text-red-500">×</span> High Human Error</li>
+                            <li className="flex items-center gap-2"><span className="text-red-500">×</span> Limited Office Hours</li>
+                        </ul>
+                    </div>
+
+                    {/* ARROW */}
+                    <div className="text-4xl text-blue-500 animate-pulse rotate-90 md:rotate-0">➜</div>
+
+                    {/* NEW WAY */}
+                    <div className="flex-1 w-full bg-gradient-to-br from-blue-900/30 to-slate-900 rounded-2xl border border-blue-500/40 p-6 flex flex-col items-center shadow-2xl animate-scale-in" style={{animationDelay: '0.2s'}}>
+                        <div className="p-4 bg-blue-600 rounded-xl mb-4 shadow-lg shadow-blue-500/50 animate-float">
+                            <Icons.Cloud />
+                        </div>
+                        <h3 className="text-xl font-bold text-white mb-4">The Solution</h3>
+                        <ul className="text-blue-200 text-sm space-y-3 text-left font-mono w-full px-8">
+                            <li className="flex items-center gap-2"><span className="text-green-400">✓</span> "Service in a Click"</li>
+                            <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Instant Cloud Access</li>
+                            <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Automated 24/7</li>
+                            <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Zero Latency</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const Slide3_AI = () => (
+            <div className="flex flex-col md:flex-row items-center justify-center h-full w-full max-w-6xl mx-auto gap-12 p-8">
+                
+                {/* Left: Visual */}
+                <div className="relative w-[400px] h-[400px] flex items-center justify-center order-2 md:order-1">
+                    <div className="absolute z-20 bg-gradient-to-r from-purple-600 to-pink-600 p-6 rounded-full shadow-2xl shadow-purple-500/30 animate-pulse-glow">
+                        <Icons.Brain />
+                    </div>
+                    <div className="absolute w-[350px] h-[350px] border border-slate-700 rounded-full animate-spin-slow opacity-50"></div>
+                    {/* Floating Nodes */}
+                    {[
+                        { title: "Automation", color: "bg-blue-500", pos: "top-0" },
+                        { title: "Analysis", color: "bg-green-500", pos: "bottom-10 right-0" },
+                        { title: "Support", color: "bg-orange-500", pos: "bottom-10 left-0" }
+                    ].map((node, i) => (
+                        <div key={i} className={`absolute ${node.pos} bg-slate-900 p-3 rounded-lg border border-slate-700 text-xs font-bold shadow-lg animate-float`} style={{animationDelay: `${i}s`}}>
+                            <span className={`inline-block w-2 h-2 ${node.color} rounded-full mr-2`}></span>
+                            {node.title}
+                        </div>
+                    ))}
+                </div>
+
+                {/* Right: Content */}
+                <div className="order-1 md:order-2 text-left animate-slide-up max-w-lg">
+                    <h2 className="text-4xl font-bold mb-2">Artificial Intelligence</h2>
+                    <div className="h-1 w-20 bg-purple-500 mb-6"></div>
+                    
+                    <div className="space-y-4">
+                        <div className="bg-slate-800/50 p-4 rounded-lg border-l-4 border-purple-500">
+                            <h3 className="font-bold text-purple-300">24/7 Citizen Support</h3>
+                            <p className="text-sm text-slate-400">Chatbots never sleep, providing instant answers.</p>
+                        </div>
+                        <div className="bg-slate-800/50 p-4 rounded-lg border-l-4 border-blue-500">
+                            <h3 className="font-bold text-blue-300">No Human Error</h3>
+                            <p className="text-sm text-slate-400">Algorithms process documents with 99.9% accuracy.</p>
+                        </div>
+                        <div className="mt-6">
+                            <div className="text-xs font-mono text-slate-500 mb-2 uppercase tracking-widest">Dev Tech Stack</div>
+                            <div className="flex gap-2">
+                                <span className="px-2 py-1 bg-slate-800 rounded text-xs font-mono border border-slate-700">Python</span>
+                                <span className="px-2 py-1 bg-slate-800 rounded text-xs font-mono border border-slate-700">TensorFlow</span>
+                                <span className="px-2 py-1 bg-slate-800 rounded text-xs font-mono border border-slate-700">Big Data</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const Slide4_Blockchain = () => (
+            <div className="h-full flex flex-col items-center justify-center px-4">
+                <h2 className="text-4xl font-bold mb-8 animate-slide-up">Blockchain Security</h2>
+                
+                {/* Chain Visual */}
+                <div className="flex items-center gap-2 md:gap-4 mb-10 overflow-x-visible scale-90 md:scale-100">
+                    {[
+                        { title: "Data", icon: "📄" },
+                        { title: "Hash", icon: "#️⃣" },
+                        { title: "Block", icon: "📦" },
+                        { title: "Chain", icon: "🔗" }
+                    ].map((block, i) => (
+                        <Fragment key={i}>
+                            {i > 0 && <div className="h-1 w-8 md:w-12 bg-slate-600 animate-width-grow" style={{animationDelay: `${i*0.3}s`}}></div>}
+                            <div 
+                                className="w-24 h-24 md:w-32 md:h-32 bg-slate-800 rounded-xl border-2 border-teal-500/50 flex flex-col items-center justify-center shadow-lg animate-scale-in"
+                                style={{animationDelay: `${i*0.3}s`}}
+                            >
+                                <div className="text-3xl mb-1">{block.icon}</div>
+                                <div className="font-bold text-teal-400 text-sm md:text-base">{block.title}</div>
+                            </div>
+                        </Fragment>
+                    ))}
+                </div>
+                
+                {/* Expanded Key Theses Grid */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-4xl">
+                    {[
+                        { h: "Transparent", t: "Public Ledger" },
+                        { h: "Immutable", t: "Cannot be Hacked" },
+                        { h: "Decentralized", t: "No Single Point of Failure" },
+                        { h: "Smart Contracts", t: "Auto-Execution" }
+                    ].map((item, i) => (
+                        <div key={i} className="p-4 bg-slate-800/40 rounded-lg border border-slate-700 text-center animate-slide-up hover:bg-slate-800/60 transition-colors" style={{animationDelay: '0.8s'}}>
+                            <div className="text-teal-400 font-bold mb-1 text-sm md:text-base">{item.h}</div>
+                            <div className="text-slate-400 text-xs font-mono">{item.t}</div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const Slide5_Identity = () => (
+            <div className="h-full flex flex-col md:flex-row items-center justify-center gap-12 md:gap-24 px-8">
+                <div className="text-left max-w-md animate-slide-up order-2 md:order-1">
+                    <h2 className="text-4xl md:text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-blue-500">
+                        Digital Identity
+                    </h2>
+                    {/* Key Theses List */}
+                    <div className="space-y-3">
+                        <div className="flex items-center gap-4 p-3 bg-slate-800/50 rounded-lg border border-slate-700/50">
+                            <div className="w-10 h-10 rounded-full bg-teal-500/20 flex items-center justify-center text-teal-400 font-bold">1</div>
+                            <div>
+                                <div className="font-bold text-white">No Plastic</div>
+                                <div className="text-sm text-slate-400">All documents in your phone</div>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-4 p-3 bg-slate-800/50 rounded-lg border border-slate-700/50">
+                            <div className="w-10 h-10 rounded-full bg-teal-500/20 flex items-center justify-center text-teal-400 font-bold">2</div>
+                            <div>
+                                <div className="font-bold text-white">Biometric Security</div>
+                                <div className="text-sm text-slate-400">FaceID & Fingerprint login</div>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-4 p-3 bg-slate-800/50 rounded-lg border border-slate-700/50">
+                            <div className="w-10 h-10 rounded-full bg-teal-500/20 flex items-center justify-center text-teal-400 font-bold">3</div>
+                            <div>
+                                <div className="font-bold text-white">Digital Signature</div>
+                                <div className="text-sm text-slate-400">Legally sign from anywhere</div>
+                            </div>
+                        </div>
+                         <div className="flex items-center gap-4 p-3 bg-slate-800/50 rounded-lg border border-slate-700/50">
+                            <div className="w-10 h-10 rounded-full bg-teal-500/20 flex items-center justify-center text-teal-400 font-bold">4</div>
+                            <div>
+                                <div className="font-bold text-white">Global Access</div>
+                                <div className="text-sm text-slate-400">Vote or bank from abroad</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Phone Mockup */}
+                <div className="order-1 md:order-2 relative w-[240px] h-[480px] bg-slate-900 rounded-[3rem] border-8 border-slate-700 shadow-2xl animate-float-delayed">
+                    <div className="absolute top-0 inset-x-0 h-6 w-32 bg-slate-700 mx-auto rounded-b-xl z-20"></div>
+                    <div className="w-full h-full bg-slate-800 rounded-[2.5rem] overflow-hidden flex flex-col items-center pt-16 relative">
+                        <div className="w-full h-1/2 bg-gradient-to-b from-teal-500/20 to-transparent absolute top-0"></div>
+                        <div className="w-20 h-20 border-2 border-teal-400 rounded-xl flex items-center justify-center mb-4 relative z-10">
+                            <Icons.Fingerprint />
+                        </div>
+                        <div className="text-center z-10 mb-8">
+                            <h3 className="font-bold text-white">e-Citizen ID</h3>
+                            <div className="flex justify-center gap-1 mt-2">
+                                <span className="w-2 h-2 bg-teal-500 rounded-full"></span>
+                                <span className="text-teal-400 text-xs">Verified User</span>
+                            </div>
+                        </div>
+                        <div className="w-40 h-12 bg-slate-700/50 rounded mb-2"></div>
+                        <div className="w-40 h-12 bg-slate-700/50 rounded mb-2"></div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const Slide6_Summary = () => (
+            <div className="h-full flex flex-col items-center justify-center">
+                <h2 className="text-5xl font-bold mb-12 bg-clip-text text-transparent bg-gradient-to-r from-white to-blue-300 animate-scale-in">
+                    Summary
+                </h2>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl w-full px-4">
+                    {[
+                        { title: "AI", sub: "Speed & Auto-Service", color: "bg-purple-500", delay: 0.1 },
+                        { title: "Blockchain", sub: "Trust & Transparency", color: "bg-teal-500", delay: 0.3 },
+                        { title: "Mobile ID", sub: "Convenience & Security", color: "bg-blue-500", delay: 0.5 }
+                    ].map((card, i) => (
+                        <div 
+                            key={i} 
+                            className="bg-slate-800 rounded-2xl p-6 border border-slate-700 hover:border-white/20 transition-all hover:-translate-y-2 animate-slide-up text-center"
+                            style={{animationDelay: `${card.delay}s`}}
+                        >
+                            <div className={`w-10 h-10 ${card.color} rounded-lg mb-4 mx-auto shadow-lg`}></div>
+                            <h3 className="text-xl font-bold mb-2">{card.title}</h3>
+                            <p className="text-slate-400 text-sm font-mono">{card.sub}</p>
+                        </div>
+                    ))}
+                </div>
+
+                 <div className="mt-12 grid grid-cols-3 gap-8 text-center animate-slide-up" style={{animationDelay: '0.7s'}}>
+                    <div>
+                        <div className="text-2xl font-bold text-white">100%</div>
+                        <div className="text-xs text-slate-500 uppercase">Digital</div>
+                    </div>
+                    <div>
+                        <div className="text-2xl font-bold text-white">24/7</div>
+                        <div className="text-xs text-slate-500 uppercase">Availability</div>
+                    </div>
+                    <div>
+                        <div className="text-2xl font-bold text-white">0%</div>
+                        <div className="text-xs text-slate-500 uppercase">Corruption</div>
+                    </div>
+                </div>
+
+                <div className="mt-12 animate-slide-up" style={{animationDelay: '0.9s'}}>
+                    <div className="px-8 py-4 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 font-bold text-xl shadow-lg shadow-blue-500/25">
+                        Coding for the Common Good.
+                    </div>
+                </div>
+            </div>
+        );
+
+        const slidesData = [
+            { component: Slide0_Team, script: "Hello everyone! Welcome to our presentation. This project was created by Nikita and Dima. Today we will show you the technological future of the public sector." },
+            { component: Slide1_Title, script: "My name is Nikita, and together with Dima, we explored the profession of a Government Software Developer. Our topic is: 'Technological Advances in Government Software Development'. We believe this is where the digital state begins." },
+            { component: Slide2_Problem, script: "First, let’s define the problem. In the past, government meant endless paperwork, long queues, and bureaucracy. It was slow and frustrating. But our future profession changes this. Our goal is to move from paper to cloud services, making everything efficient and instant." },
+            { component: Slide3_AI, script: "The first key technology is Artificial Intelligence. It allows us to create systems that work 24/7. AI Chatbots support citizens at any time, and automated algorithms make decisions without human error. This means faster service for everyone." },
+            { component: Slide4_Blockchain, script: "Next is Blockchain. Security is critical for the government. Blockchain provides a transparent ledger that cannot be hacked or changed. This technology builds trust and helps fight corruption effectively." },
+            { component: Slide5_Identity, script: "Finally, Digital Identity. We are moving away from plastic cards. With biometrics like FaceID and fingerprints, your phone becomes your passport. It allows you to sign documents and access services securely from anywhere." },
+            { component: Slide6_Summary, script: "To summarize: AI gives us speed, Blockchain gives us trust, and Mobile ID gives us convenience. As future developers, we are excited to write the code for the common good. Thank you for watching!" }
+        ];
+
+        function App() {
+            const [current, setCurrent] = useState(0);
+            const [showScript, setShowScript] = useState(true);
+
+            useEffect(() => {
+                const handleKeyDown = (e) => {
+                    if (e.key === 'ArrowRight' || e.key === 'Space') setCurrent(c => Math.min(c + 1, slidesData.length - 1));
+                    if (e.key === 'ArrowLeft') setCurrent(c => Math.max(c - 1, 0));
+                };
+                window.addEventListener('keydown', handleKeyDown);
+                return () => window.removeEventListener('keydown', handleKeyDown);
+            }, []);
+
+            const CurrentSlide = slidesData[current].component;
+
+            return (
+                <div className="w-screen h-screen bg-slate-900 text-white overflow-hidden relative bg-grid">
+                    
+                    {/* Slide Content */}
+                    <div className="w-full h-full relative z-0 transition-opacity duration-500">
+                         <div key={current} className="w-full h-full">
+                            <CurrentSlide />
+                         </div>
+                    </div>
+
+                    {/* Navigation Overlay */}
+                    <div className="absolute top-0 left-0 w-full p-4 flex justify-between items-center z-50 pointer-events-none">
+                        <div className="text-xs font-mono text-slate-500">SLIDE {current + 1}/{slidesData.length}</div>
+                        <div className="text-xs font-mono text-slate-500">NIKITA & DIMA • GOVTECH</div>
+                    </div>
+
+                    {/* Script Teleprompter Panel (Bottom) */}
+                    <div className={`absolute bottom-0 left-0 w-full transition-transform duration-300 z-50 ${showScript ? 'translate-y-0' : 'translate-y-[85%]'}`}>
+                        {/* Toggle Tab */}
+                        <div className="flex justify-center">
+                            <button 
+                                onClick={() => setShowScript(!showScript)}
+                                className="bg-slate-800/90 text-blue-400 text-xs font-bold px-6 py-1 rounded-t-lg border-t border-x border-slate-700 hover:bg-slate-700 transition-colors pointer-events-auto"
+                            >
+                                {showScript ? 'HIDE SCRIPT ▼' : 'SHOW SCRIPT ▲'}
+                            </button>
+                        </div>
+
+                        {/* Script Content */}
+                        <div className="bg-slate-950/90 backdrop-blur-md border-t border-slate-700 p-6 md:px-20 shadow-2xl h-48 md:h-40 overflow-y-auto pointer-events-auto">
+                            <div className="max-w-4xl mx-auto">
+                                <div className="flex items-start gap-4">
+                                    <span className="text-blue-500 font-mono text-xs mt-1 shrink-0">SPEAKER:</span>
+                                    <p className="text-lg md:text-xl text-white font-medium leading-relaxed font-sans">
+                                        {slidesData[current].script}
+                                    </p>
+                                </div>
+                                
+                                {/* Nav Buttons inside script area for ease */}
+                                <div className="flex justify-end gap-4 mt-4">
+                                    <button 
+                                        onClick={() => setCurrent(c => Math.max(c - 1, 0))}
+                                        disabled={current === 0}
+                                        className="px-4 py-1 bg-slate-800 rounded hover:bg-slate-700 disabled:opacity-30 text-sm"
+                                    >
+                                        PREV
+                                    </button>
+                                    <button 
+                                        onClick={() => setCurrent(c => Math.min(c + 1, slidesData.length - 1))}
+                                        disabled={current === slidesData.length - 1}
+                                        className="px-4 py-1 bg-blue-600 rounded hover:bg-blue-500 disabled:opacity-30 text-sm font-bold"
+                                    >
+                                        NEXT
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
